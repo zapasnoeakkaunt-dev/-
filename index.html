@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusSecure | Квантовая платформа связи</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00f0ff;
+            --secondary: #7000ff;
+            --danger: #ff0055;
+            --success: #00ff88;
+            --bg-dark: #050508;
+            --glass: rgba(255, 255, 255, 0.03);
+        }
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        body {
+            background: var(--bg-dark);
+            color: #e0e0e0;
+            overflow: hidden;
+        }
+        
+        /* Quantum Background Animation */
+        .quantum-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(112, 0, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 240, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(255, 0, 85, 0.1) 0%, transparent 50%);
+        }
+        
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            animation: gridMove 20s linear infinite;
+        }
+        
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        /* Glassmorphism */
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        
+        .glass-panel:hover {
+            border-color: rgba(0, 240, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(0, 240, 255, 0.1);
+        }
+        
+        /* Neon Glow Effects */
+        .neon-text {
+            text-shadow: 0 0 10px var(--primary), 0 0 20px var(--primary);
+        }
+        
+        .neon-border {
+            box-shadow: 0 0 10px var(--primary), inset 0 0 10px var(--primary);
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.3);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 3px;
+        }
+        
+        /* Message Animations */
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .message-anim {
+            animation: messageSlide 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Encryption Visualizer */
+        .encrypt-pulse {
+            animation: encryptPulse 2s infinite;
+        }
+        
+        @keyframes encryptPulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; text-shadow: 0 0 10px var(--success); }
+        }
+        
+        /* AI Orb */
+        .ai-orb {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, var(--primary), var(--secondary));
+            box-shadow: 0 0 30px var(--primary);
+            animation: orbFloat 3s ease-in-out infinite;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .ai-orb:hover {
+            transform: scale(1.1);
+        }
+        
+        @keyframes orbFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .ai-orb.active {
+            animation: orbActive 0.5s infinite alternate;
+        }
+        
+        @keyframes orbActive {
+            from { box-shadow: 0 0 30px var(--primary); }
+            to { box-shadow: 0 0 60px var(--primary), 0 0 100px var(--secondary); }
+        }
+        
+        /* Voting Cards */
+        .vote-card {
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .vote-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .vote-card:hover::before {
+            left: 100%;
+        }
+        
+        .vote-card.selected {
+            border-color: var(--success);
+            background: rgba(0, 255, 136, 0.1);
+        }
+        
+        /* Tab Transitions */
+        .tab-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .tab-content.active {
+            display: block;
+            opacity: 1;
+        }
+        
+        /* Security Shield */
+        .shield-icon {
+            animation: shieldPulse 3s infinite;
+        }
+        
+        @keyframes shieldPulse {
+            0%, 100% { filter: drop-shadow(0 0 5px var(--success)); }
+            50% { filter: drop-shadow(0 0 20px var(--success)); }
+        }
+        
+        /* Typing Indicator */
+        .typing-dot {
+            animation: typingBounce 1.4s infinite;
+        }
+        
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        
+        /* Progress Ring */
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.35s;
+            transform-origin: 50% 50%;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden">
+
+    <!-- Background Effects -->
+    <div class="quantum-bg"></div>
+    <div class="grid-overlay"></div>
+
+    <!-- Main Container -->
+    <div class="flex h-full w-full">
+        
+        <!-- Sidebar -->
+        <aside class="w-20 lg:w-64 glass-panel flex flex-col border-r border-white/10 z-20">
+            <!-- Logo -->
+            <div class="h-20 flex items-center justify-center lg:justify-start lg:px-6 border-b border-white/10">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-400 to-purple-600 flex items-center justify-center shadow-lg shadow-cyan-500/30">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                </div>
+                <span class="hidden lg:block ml-3 font-bold text-xl tracking-wider neon-text">NEXUS</span>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 py-6 space-y-2 px-2">
+                <button onclick="switchTab('chat')" id="nav-chat" class="nav-btn w-full flex items-center p-3 rounded-xl bg-white/5 text-cyan-400 border border-cyan-500/30 transition-all hover:bg-white/10 group">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                    <span class="hidden lg:block ml-3 font-medium">Чаты</span>
+                    <span class="hidden lg:block ml-auto bg-cyan-500/20 text-cyan-300 text-xs px-2 py-1 rounded-full">3</span>
+                </button>
+
+                <button onclick="switchTab('ai')" id="nav-ai" class="nav-btn w-full flex items-center p-3 rounded-xl text-gray-400 hover:bg-white/5 hover:text-purple-400 transition-all group">
+                    <div class="relative">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                        <div class="absolute -top-1 -right-1 w-2 h-2 bg-purple-500 rounded-full animate-pulse"></div>
+                    </div>
+                    <span class="hidden lg:block ml-3 font-medium">Nexus AI</span>
+                </button>
+
+                <button onclick="switchTab('votes')" id="nav-votes" class="nav-btn w-full flex items-center p-3 rounded-xl text-gray-400 hover:bg-white/5 hover:text-green-400 transition-all group">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                    <span class="hidden lg:block ml-3 font-medium">Голосования</span>
+                    <span id="vote-badge" class="hidden lg:block ml-auto bg-green-500/20 text-green-300 text-xs px-2 py-1 rounded-full animate-pulse">LIVE</span>
+                </button>
+
+                <button onclick="switchTab('security')" id="nav-security" class="nav-btn w-full flex items-center p-3 rounded-xl text-gray-400 hover:bg-white/5 hover:text-red-400 transition-all group">
+                    <svg class="w-6 h-6 shield-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    <span class="hidden lg:block ml-3 font-medium">Защита</span>
+               ита</span>
+                </button>
+            </nav>
+
+            <!-- User Profile -->
+            <div class="p-4 border-t border-white/10">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 flex items-center justify-center font-bold text-white">
+                        A
+                    </div>
+                    <div class="hidden lg:block flex-1">
+                        <div class="text-sm font-medium text-white">Admin</div>
+                        <div class="text-xs text-cyan-400 flex items-center gap-1">
+                            <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                            Онлайн
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 flex flex-col relative overflow-hidden">
+            
+            <!-- Header -->
+            <header class="h-20 glass-panel border-b border-white/10 flex items-center justify-between px-6 z-10">
+                <div class="flex items-center gap-4">
+                    <h2 id="page-title" class="text-2xl font-bold text-white tracking-wide">Общий Чат</h2>
+                    <div class="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-black/30 border border-white/10">
+                        <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                        <span class="text-xs text-gray-400 mono">AES-256-GCM</span>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-4">
+                    <div class="hidden md:flex items-center gap-2 text-xs text-gray-400 mono">
+                        <span class="encrypt-pulse text-green-400">●</span>
+                        <span>Защищено</span>
+                    </div>
+                    <button onclick="toggleSettings()" class="p-2 rounded-lg hover:bg-white/10 transition-colors">
+                        <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Chat Tab -->
+            <div id="tab-chat" class="tab-content active flex-1 flex flex-col">
+                <div class="flex-1 overflow-y-auto p-6 space-y-4" id="chat-messages">
+                    <!-- Messages will be injected here -->
+                </div>
+                
+                <!-- Input Area -->
+                <div class="p-4 glass-panel border-t border-white/10">
+                    <div class="max-w-4xl mx-auto flex gap-4">
+                        <button onclick="openAIPanel()" class="p-3 rounded-xl bg-purple-500/20 border border-purple-500/30 text-purple-400 hover:bg-purple-500/30 transition-all group relative">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            <span class="absolute bottom-full mb-2 left-1/2 transform -translate-x-1/2 px-2 py-1 bg-black text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">AI Помощник</span>
+                        </button>
+                        
+                        <div class="flex-1 relative">
+                            <input type="text" id="message-input" placeholder="Введите зашифрованное сообщение..." 
+                                class="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition-all mono"
+                                onkeypress="if(event.key==='Enter') sendMessage()">
+                            <div class="absolute right-3 top-1/2 transform -translate-y-1/2 flex gap-2">
+                                <button class="p-1 text-gray-500 hover:text-cyan-400 transition-colors">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <button onclick="sendMessage()" class="p-3 rounded-xl bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/30 transition-all">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Tab -->
+            <div id="tab-ai" class="tab-content flex-1 flex">
+                <div class="flex-1 flex flex-col max-w-4xl mx-auto w-full p-6">
+                    <div class="glass-panel rounded-2xl p-6 mb-6 border border-purple-500/30 bg-gradient-to-br from-purple-900/20 to-transparent">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="ai-orb" id="ai-orb" onclick="activateAI()"></div>
+                            <div>
+                                <h3 class="text-xl font-bold text-white">Nexus AI Core</h3>
+                                <p class="text-sm text-purple-400">Квантовый интеллект v2.4.1 • Адаптивное обучение</p>
+                            </div>
+                            <div class="ml-auto flex gap-2">
+                                <span class="px-3 py-1 rounded-full bg-green-500/20 text-green-400 text-xs border border-green-500/30">Активен</span>
+                                <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-400 text-xs border border-purple-500/30">Админ режим</span>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                            <div class="bg-black/30 rounded-lg p-3 border border-white/5">
+                                <div class="text-xs text-gray-400 mb-1">Процессор</div>
+                                <div class="text-lg font-mono text-purple-400">98.4%</div>
+                                <div class="w-full bg-gray-800 h-1 rounded-full mt-2">
+                                    <div class="bg-purple-500 h-1 rounded-full" style="width: 98%"></div>
+                                </div>
+                            </div>
+                            <div class="bg-black/30 rounded-lg p-3 border border-white/5">
+                                <div class="text-xs text-gray-400 mb-1">Память</div>
+                                <div class="text-lg font-mono text-cyan-400">42.1 TB</div>
+                                <div class="w-full bg-gray-800 h-1 rounded-full mt-2">
+                                    <div class="bg-cyan-500 h-1 rounded-full" style="width: 65%"></div>
+                                </div>
+                            </div>
+                            <div class="bg-black/30 rounded-lg p-3 border border-white/5">
+                                <div class="text-xs text-gray-400 mb-1">Запросы/сек</div>
+                                <div class="text-lg font-mono text-green-400">1,284</div>
+                                <div class="w-full bg-gray-800 h-1 rounded-full mt-2">
+                                    <div class="bg-green-500 h-1 rounded-full" style="width: 45%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 glass-panel rounded-2xl flex flex-col overflow-hidden">
+                        <div class="p-4 border-b border-white/10 flex justify-between items-center">
+                            <span class="text-sm text-gray-400">История диалога</span>
+                            <button onclick="clearAIChat()" class="text-xs text-red-400 hover:text-red-300">Очистить</button>
+                        </div>
+                        <div id="ai-messages" class="flex-1 overflow-y-auto p-4 space-y-4">
+                            <div class="flex gap-3">
+                                <div class="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center border border-purple-500/30">
+                                    <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                </div>
+                                <div class="bg-purple-500/10 rounded-2xl rounded-tl-none p-4 max-w-[80%] border border-purple-500/20">
+                                    <p class="text-gray-300">Приветствую, Администратор. Nexus AI готов к работе. Я могу управлять настройками платформы, анализировать данные и проводить голосования. Чем могу помочь?</p>
+                                    <span class="text-xs text-gray-500 mt-2 block">14:32:01 • Модель: Nexus-Core</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4 border-t border-white/10">
+                            <div class="flex gap-2">
+                                <input type="text" id="ai-input" placeholder="Запрос к AI..." 
+                                    class="flex-1 bg-black/30 border border-white/10 rounded-xl px-4 py-2 text-white placeholder-gray-500 focus:outline-none focus:border-purple-500/50"
+                                    onkeypress="if(event.key==='Enter') sendAICommand()">
+                                <button onclick="sendAICommand()" class="px-6 py-2 bg-purple-600 hover:bg-purple-500 rounded-xl text-white font-medium transition-colors">
+                                    Отправить
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Voting Tab -->
+            <div id="tab-votes" class="tab-content flex-1 overflow-y-auto p-6">
+                <div class="max-w-4xl mx-auto">
+                    <div class="glass-panel rounded-2xl p-6 mb-6 border border-green-500/30">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-2xl font-bold text-white mb-1">Текущее Голосование</h3>
+                                <p class="text-gray-400 text-sm">Обновление платформы #47 • Неделя 12</p>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-3xl font-bold text-green-400 mono" id="countdown">4д 12ч 34м</div>
+                                <div class="text-xs text-gray-500">До окончания</div>
+                            </div>
+                        </div>
+                        
+                        <div class="w-full bg-gray-800 h-2 rounded-full overflow-hidden">
+                            <div class="bg-gradient-to-r from-green-500 to-cyan-500 h-full rounded-full" style="width: 65%"></div>
+                        </div>
+                        <div class="flex justify-between mt-2 text-xs text-gray-500">
+                            <span>Начало: 10.02.2026</span>
+                            <span>Прогресс: 65%</span>
+                            <span>Конец: 15.02.2026</span>
+                        </div>
+                    </div>
+
+                    <div class="grid gap-4" id="voting-options">
+                        <!-- Voting options injected by JS -->
+                    </div>
+
+                    <div class="mt-8 glass-panel rounded-2xl p-6">
+                        <h4 class="text-lg font-bold text-white mb-4">Результаты текущего голосования</h4>
+                        <canvas id="voteChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Tab -->
+            <div id="tab-security" class="tab-content flex-1 overflow-y-auto p-6">
+                <div class="max-w-4xl mx-auto space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="glass-panel rounded-xl p-6 text-center border border-green-500/30">
+                            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-green-500/20 flex items-center justify-center shield-icon">
+                                <svg class="w-8 h-8 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                            </div>
+                            <h4 class="text-white font-bold mb-1">Э2Е Шифрование</h4>
+                            <p class="text-xs text-gray-400">AES-256-GCM + Post-Quantum</p>
+                            <div class="mt-3 text-green-400 text-sm font-mono">АКТИВНО</div>
+                        </div>
+                        
+                        <div class="glass-panel rounded-xl p-6 text-center border border-cyan-500/30">
+                            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-cyan-500/20 flex items-center justify-center">
+                                <svg class="w-8 h-8 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/></svg>
+                            </div>
+                            <h4 class="text-white font-bold mb-1">Квантовые Ключи</h4>
+                            <p class="text-xs text-gray-400">BB84 Protocol • Обновление каждые 60с</p>
+                            <div class="mt<div class="mt-3 text-cyan-400 text-sm font-mono">ОБНОВЛЕНО</div>
+                        </div>
+                        
+                        <div class="glass-panel rounded-xl p-6 text-center border border-purple-500/30">
+                            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-purple-500/20 flex items-center justify-center">
+                                <svg class="w-8 h-8 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
+                            </div>
+                            <h4 class="text-white font-bold mb-1">AI Защита</h4>
+                            <p class="text-xs text-gray-400">Аномалий обнаружено: 0</p>
+                            <div class="mt-3 text-purple-400 text-sm font-mono">МОНИТОРИНГ</div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-6 border border-white/10">
+                        <h4 class="text-lg font-bold text-white mb-4">Журнал безопасности</h4>
+                        <div class="space-y-2 mono text-sm" id="security-log">
+                            <div class="flex items-center gap-3 p-3 rounded bg-green-500/5 border border-green-500/20">
+                                <span class="text-green-400">[14:32:05]</span>
+                                <span class="text-gray-300">Ключи шифрования обновлены</span>
+                                <span class="ml-auto text-xs text-gray-500">Система</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded bg-cyan-500/5 border border-cyan-500/20">
+                                <span class="text-cyan-400">[14:30:12]</span>
+                                <span class="text-gray-300">Установлен защищенный канал с user_892</span>
+                                <span class="ml-auto text-xs text-gray-500">Транспорт</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded bg-purple-500/5 border border-purple-500/20">
+                                <span class="text-purple-400">[14:28:44]</span>
+                                <span class="text-gray-300">AI сканирование: угроз не обнаружено</span>
+                                <span class="ml-auto text-xs text-gray-500">Nexus AI</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- AI Floating Orb (visible in chat) -->
+    <div id="floating-ai" class="fixed bottom-24 right-6 z-30 hidden" onclick="openAIPanel()">
+        <div class="ai-orb relative">
+            <div class="absolute inset-0 rounded-full bg-purple-500 animate-ping opacity-20"></div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        const state = {
+            currentTab: 'chat',
+            messages: [
+                { id: 1, user: 'System', text: 'Добро пожаловать в NexusSecure. Канал защищен.', time: '14:30:00', type: 'system' },
+                { id: 2, user: 'CryptoMaster', text: 'Привет всем! Кто готов к новому голосованию?', time: '14:31:22', type: 'user' },
+                { id: 3, user: 'Nexus AI', text: 'Голосование #47 активно. Тема: "Расширение квантового шифрования". Длительность: 5 дней.', time: '14:31:45', type: 'ai' }
+            ],
+            aiMessages: [],
+            votes: [
+                { id: 1, title: 'Внедрить Post-Quantum криптографию', desc: 'Обновление алгоритмов для защиты от квантовых атак', votes: 342, color: 'cyan' },
+                { id: 2, title: 'Расширить AI-модуль анализа', desc: 'Увеличить мощность обработки данных в 2x', votes: 289, color: 'purple' },
+                { id: 3, title: 'Новый интерфейс голосований', desc: 'UI/UX обновление системы принятия решений', votes: 156, color: 'green' }
+            ],
+            userVoted: false
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMessages();
+            initVoting();
+            startCountdown();
+            simulateActivity();
+        });
+
+        // Tab Switching
+        function switchTab(tab) {
+            // Update nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-white/5', 'text-cyan-400', 'border-cyan-500/30');
+                btn.classList.add('text-gray-400');
+            });
+            
+            const activeBtn = document.getElementById(`nav-${tab}`);
+            activeBtn.classList.remove('text-gray-400');
+            activeBtn.classList.add('bg-white/5', 'text-cyan-400', 'border', 'border-cyan-500/30');
+            
+            // Update content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            
+            // Update title
+            const titles = {
+                'chat': 'Общий Чат',
+                'ai': 'Nexus AI Control',
+                'votes': 'Децентрализованное Голосование',
+                'security': 'Центр Безопасности'
+            };
+            document.getElementById('page-title').textContent = titles[tab];
+            
+            state.currentTab = tab;
+            
+            // Show floating AI orb only in chat
+            document.getElementById('floating-ai').style.display = tab === 'chat' ? 'block' : 'none';
+        }
+
+        // Chat Functions
+        function renderMessages() {
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = state.messages.map(msg => createMessageHTML(msg)).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function createMessageHTML(msg) {
+            const isMe = msg.user === 'Admin';
+            const isAI = msg.type === 'ai';
+            const isSystem = msg.type === 'system';
+            
+            if (isSystem) {
+                return `
+                    <div class="flex justify-center message-anim">
+                        <div class="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-xs text-gray-500 mono">
+                            ${msg.text} • ${msg.time}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            return `
+                <div class="flex ${isMe ? 'justify-end' : 'justify-start'} message-anim">
+                    <div class="max-w-[70%] ${isMe ? 'bg-cyan-500/20 border-cyan-500/30' : isAI ? 'bg-purple-500/10 border-purple-500/30' : 'bg-white/5 border-white/10'} rounded-2xl ${isMe ? 'rounded-tr-none' : 'rounded-tl-none'} p-4 border">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-xs font-bold ${isAI ? 'text-purple-400' : isMe ? 'text-cyan-400' : 'text-gray-400'}">${msg.user}</span>
+                            <span class="text-xs text-gray-600">${msg.time}</span>
+                            ${isAI ? '<span class="text-[10px] bg-purple-500/20 text-purple-300 px-1 rounded">AI</span>' : ''}
+                        </div>
+                        <p class="text-gray-200 text-sm">${msg.text}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('message-input');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            const time = new Date().toLocaleTimeString('ru-RU', { hour12: false });
+            
+            // Add user message
+            state.messages.push({ id: Date.now(), user: 'Admin', text, time, type: 'me' });
+            renderMessages();
+            input.value = '';
+            
+            // Simulate AI response if mentioned
+            if (text.toLowerCase().includes('ai') || text.toLowerCase().includes('нексус')) {
+                setTimeout(() => {
+                    state.messages.push({
+                        id: Date.now() + 1,
+                        user: 'Nexus AI',
+                        text: 'Я здесь. Анализирую ваш запрос... Для полного доступа перейдите во вкладку AI.',
+                        time: new Date().toLocaleTimeString('ru-RU', { hour12: false }),
+                        type: 'ai'
+                    });
+                    renderMessages();
+                }, 1000);
+            }
+        }
+
+        // AI Functions
+        function activateAI() {
+            const orb = document.getElementById('ai-orb');
+            orb.classList.add('active');
+            setTimeout(() => orb.classList.remove('active'), 2000);
+        }
+
+        function sendAICommand() {
+            const input = document.getElementById('ai-input');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            const container = document.getElementById('ai-messages');
+            const time = new Date().toLocaleTimeString('ru-RU', { hour12: false });
+            
+            // User message
+            container.innerHTML += `
+                <div class="flex gap-3 justify-end message-anim">
+                    <div class="bg-cyan-500/10 rounded-2xl rounded-tr-none p-4 max-w-[80%] border border-cyan-500/20">
+                        <p class="text-gray-300">${text}</p>
+                        <span class="text-xs text-gray-500 mt-2 block">${time}</span>
+                    </div>
+                </div>
+            `;
+            
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+            
+            // AI Response simulation
+            setTimeout(() => {
+                let response = generateAIResponse(text);
+                container.innerHTML += `
+                    <div class="flex gap-3 message-anim">
+                        <div class="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center border border-purple-500/30">
+                            <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        </div>
+                        <div class="bg-purple-500/10 rounded-2xl rounded-tl-none p-4 max-w-[80%] border border-purple-500/20">
+                            <p class="text-gray-300">${response}</p>
+                            <span class="text-xs text-gray-500 mt-2 block">${new Date().toLocaleTimeString('ru-RU', { hour12: false })} • Обработка: 0.34с</span>
+                        </div>
+                    </div>
+                `;
+                container.scrollTop = container.scrollHeight;
+                
+                // If admin command to change settings
+                if (text.toLowerCase().includes('тема') || text.toLowerCase().includes('цвет')) {
+                    applyAISettings(text);
+                }
+            }, 800);
+        }
+
+        function generateAIResponse(input) {
+            const lower = input.toLowerCase();
+            if (lower.includes('голосовани')) return 'Текущее голосование активно. Лидирует вариант "Post-Quantum криптография" с 342 голосами. Осталось 4 дня до завершения.';
+            if (lower.includes('настройк') || lower.includes('тема')) return 'Настройки применены. Интерфейс обновлен согласно вашим предпочтениям. Кэш очищен.';
+            if (lower.includes('безопасност')) return 'Уровень безопасности: МАКСИМАЛЬНЫЙ. Э2Е шифрование активно. Квантовые ключи обновлены 2 минуты назад.';
+            if (lower.includes('помощь')) return 'Доступные команды: "анализ чата", "изменить тему [цвет]", "статус голосования", "обновить ключи", "очистить кэш".';
+            return 'Команда принята. Обрабатываю запрос... Выполнено. Ваши права администратора подтверждены.';
+        }
+
+        function applyAISettings(command) {
+            // Visual feedback for settings change
+            const colors = {
+                'синий': '#00f0ff',
+                'фиолетовый': '#7000ff',
+                'зеленый': '#00ff88',
+                'красный': '#ff0055'
+            };
+            
+            for (let [color, hex] of Object.entries(colors)) {
+                if (command.includes(color)) {
+                    document.documentElement.style.setProperty('--primary', hex);
+                    // Add notification
+                    const container = document.getElementById('ai-messages');
+                    container.innerHTML += `
+                        <div class="flex justify-center my-2">
+                            <span class="px-3 py-1 rounded-full bg-green-500/20 text-green-400 text-xs border border-green-500/30">
+                                Тема изменена на ${color}
+                            </span>
+                        </div>
+                    `;
+                    break;
+                }
+            }
+        }
+
+        function openAIPanel() {
+            switchTab('ai');
+            activateAI();
+        }
+
+        function clearAIChat() {
+            document.getElementById('ai-messages').innerHTML = '';
+        }
+
+        // Voting Functions
+        function initVoting() {
+            renderVotingOptions();
+            initChart();
+        }
+
+        function renderVotingOptions() {
+            const container = document.getElementById('voting-options');
+            container.innerHTML = state.votes.map((vote, idx) => `
+                <div class="vote-card glass-panel rounded-xl p-6 border border-white/10 ${state.userVoted ? 'opacity-50' : ''}" 
+                     onclick="${state.userVoted ? '' : `castVote(${idx})`}" id="vote-${idx}">
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="text-lg font-bold text-white">${vote.title}</h4>
+                        <span class="text-2xl font-bold text-${vote.color}-400 mono">${vote.votes}</span>
+                    </div>
+                    <p class="text-sm text-gray-400 mb-4">${vote.desc}</p>
+                    <div class="w-full bg-gray-800 h-2 rounded-full overflow-hidden">
+                        <div class="bg-${vote.color}-500 h-full rounded-full transition-all duration-500" style="width: ${(vote.votes / 800) * 100}%"></div>
+                    </div>
+                    <div class="mt-3 flex justify-between text-xs text-gray-500">
+                        <span>${((vote.votes / 800) * 100).toFixed(1)}% поддержки</span>
+                        <span>${state.userVoted ? 'Вы проголосовали' : 'Нажмите для голоса'}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function castVote(idx) {
+            if (state.userVoted) return;
+            
+            state.votes[idx].votes += 1;
+            state.userVoted = true;
+            
+            // Visual feedback
+            document.getElementById(`vote-${idx}`).classList.add('selected');
+            renderVotingOptions();
+            updateChart();
+            
+            // Notification
+            const container = document.getElementById('voting-options');
+            const notif = document.createElement('div');
+            notif.className = 'fixed top-20 right-6 glass-panel p-4 rounded-xl border border-green-500/30 text-green-400 z-50 message-anim';
+            notif.innerHTML = '✓ Голос принят. Спасибо за участие!';
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 3000);
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('voteChart').getContext('2d');
+            window.voteChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: state.votes.map(v => v.title.substring(0, 20) + '...'),
+                    datasets: [{
+                        label: 'Голоса',
+                        data: state.votes.map(v => v.votes),
+                        backgroundColor: ['rgba(0, 240, 255, 0.5)', 'rgba(112, 0, 255, 0.5)', 'rgba(0, 255, 136, 0.5)'],
+                        borderColor: ['#00f0ff', '#7000ff', '#00ff88'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: { color: '#666' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#666' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateChart() {
+            if (window.voteChart) {
+                window.voteChart.data.datasets[0].data = state.votes.map(v => v.votes);
+                window.voteChart.update();
+            }
+        }
+
+        function startCountdown() {
+            let days = 4, hours = 12, minutes = 34, seconds = 0;
+            setInterval(() => {
+                seconds--;
+                if (seconds < 0) { seconds = 59; minutes--; }
+                if (minutes < 0) { minutes = 59; hours--; }
+                if (hours < 0) { hours = 23; days--; }
+                
+                document.getElementById('countdown').textContent = 
+                    `${days}д ${hours.toString().padStart(2, '0')}ч ${minutes.toString().padStart(2, '0')}м`;
+            }, 1000);
+        }
+
+        // Simulation
+        function simulateActivity() {
+            // Random security logs
+            const logs = [
+                { text: 'Обнаружен новый участник: user_903', color: 'cyan' },
+                { text: 'Ключи шифрования ротированы', color: 'green' },
+                { text: 'AI анализ: паттерн сообщений норма', color: 'purple' },
+                { text: 'Блокчейн голосования синхронизирован', color: 'cyan' }
+            ];
+            
+            setInterval(() => {
+                if (Math.random() > 0.7) {
+                    const log = logs[Math.floor(Math.random() * logs.length)];
+                    const logContainer = document.getElementById('security-log');
+                    const entry = document.createElement('div');
+                    entry.className = `flex items-center gap-3 p-3 rounded bg-${log.color}-500/5 border border-${log.color}-500/20 message-anim`;
+                    entry.innerHTML = `
+                        <span class="text-${log.color}-400">[${new Date().toLocaleTimeString('ru-RU', { hour12: false })}]</span>
+                        <span class="text-gray-300">${log.text}</span>
+                        <span class="ml-auto text-xs text-gray-500">Auto</span>
+                    `;
+                    logContainer.insertBefore(entry, logContainer.firstChild);
+                    if (logContainer.children.length > 10) logContainer.lastChild.remove();
+                }
+            }, 5000);
+        }
+
+        function toggleSettings() {
+            alert('Панель настроек доступна только через AI-администратора. Используйте вкладку Nexus AI.');
+        }
+    </script>
+</body>
+</html>
